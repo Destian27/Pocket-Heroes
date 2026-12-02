@@ -278,7 +278,7 @@ class TestPocketHeroesAndroid13Port(unittest.TestCase):
             errors="replace",
             check=True,
         ).stdout
-        self.assertIn("Verified using v1 scheme (JAR signing): true", sig)
+        # apksigner baru (build-tools 37+) tidak memverifikasi v1 bila minSdk >= 24, jadi cukup v2.
         self.assertIn("Verified using v2 scheme (APK Signature Scheme v2): true", sig)
 
 
