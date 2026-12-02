@@ -1,11 +1,16 @@
 # Build & Tooling artifacts
-tools/
+tools/*
+!tools/release.keystore
 pocket-heroes-decompiled/build/
 pocket-heroes-decompiled/dist/
 *.idsig
 *.keystore
+!tools/release.keystore
 pocket-heroes-*-fixed.apk
 pocket-heroes-*-r*.apk
 __pycache__/
 .pytest_cache/
 .superpowers/
+
+# APK hasil build lokal/CI (jangan di-commit)
+pocket-heroes-dtp.apk

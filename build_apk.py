@@ -6,20 +6,35 @@ import shutil
 import subprocess
 import zipfile
 
-REPO_ROOT = r"C:\Koding\rea\pocket"
+REPO_ROOT = os.environ.get("PH_REPO_ROOT") or os.path.dirname(os.path.abspath(__file__))
 ORIGINAL_APK = os.path.join(REPO_ROOT, "pocket-heroes-2-0-5.apk")
 DECOMPILED_DIR = os.path.join(REPO_ROOT, "pocket-heroes-decompiled")
 TOOLS_DIR = os.path.join(REPO_ROOT, "tools")
-APKTOOL_JAR = os.path.join(TOOLS_DIR, "apktool.jar")
-JAVA_EXE = r"C:\Program Files\Android\Android Studio\jbr\bin\java.exe"
-KEYTOOL_EXE = r"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"
-SDK_BUILD_TOOLS = r"C:\Users\Colorful\AppData\Local\Android\Sdk\build-tools\36.1.0"
-ZIPALIGN_EXE = os.path.join(SDK_BUILD_TOOLS, "zipalign.exe")
-APKSIGNER_BAT = os.path.join(SDK_BUILD_TOOLS, "apksigner.bat")
+APKTOOL_JAR = os.environ.get("APKTOOL_JAR") or os.path.join(TOOLS_DIR, "apktool.jar")
+
+# Fallback Windows lokal (setup asli); di Linux/CI dipakai env var atau PATH.
+_WIN_JBR = r"C:\Program Files\Android\Android Studio\jbr\bin"
+_WIN_BT = r"C:\Users\Colorful\AppData\Local\Android\Sdk\build-tools\36.1.0"
+
+
+def _tool(env_name, exe_name, win_path):
+    if os.environ.get(env_name):
+        return os.environ[env_name]
+    if os.path.exists(win_path):
+        return win_path
+    return shutil.which(exe_name) or exe_name
+
+
+JAVA_EXE = _tool("JAVA_EXE", "java", os.path.join(_WIN_JBR, "java.exe"))
+KEYTOOL_EXE = _tool("KEYTOOL_EXE", "keytool", os.path.join(_WIN_JBR, "keytool.exe"))
+ZIPALIGN_EXE = _tool("ZIPALIGN_EXE", "zipalign", os.path.join(_WIN_BT, "zipalign.exe"))
+APKSIGNER_BAT = _tool("APKSIGNER", "apksigner", os.path.join(_WIN_BT, "apksigner.bat"))
 
 UNSIGNED_APK = os.path.join(TOOLS_DIR, "unsigned.apk")
 ALIGNED_APK = os.path.join(TOOLS_DIR, "aligned.apk")
-KEYSTORE_PATH = os.path.join(TOOLS_DIR, "release.keystore")
+KEYSTORE_PATH = os.environ.get("KEYSTORE_PATH") or os.path.join(TOOLS_DIR, "release.keystore")
+KEY_ALIAS = os.environ.get("KEY_ALIAS", "destiandtp")
+KEYSTORE_PASS = os.environ.get("KEYSTORE_PASS", "xAzQuLyNDJASIX1sF6Sf")
 OUTPUT_APK = os.path.join(REPO_ROOT, "pocket-heroes-dtp.apk")
 
 OLD_PACKAGE = "com.droidhang.ph"
@@ -41,7 +56,7 @@ def ensure_keystore():
                 "-keystore",
                 KEYSTORE_PATH,
                 "-alias",
-                "pocketheroes",
+                KEY_ALIAS,
                 "-keyalg",
                 "RSA",
                 "-keysize",
@@ -49,9 +64,9 @@ def ensure_keystore():
                 "-validity",
                 "10000",
                 "-storepass",
-                "android123",
+                KEYSTORE_PASS,
                 "-keypass",
-                "android123",
+                KEYSTORE_PASS,
                 "-dname",
                 "CN=PocketHeroesPort, OU=Android13Compat, O=Community, L=ID, S=ID, C=ID",
             ],
@@ -68,9 +83,9 @@ def get_keystore_cert_md5() -> bytes:
             "-keystore",
             KEYSTORE_PATH,
             "-alias",
-            "pocketheroes",
+            KEY_ALIAS,
             "-storepass",
-            "android123",
+            KEYSTORE_PASS,
         ],
         capture_output=True,
         check=True,
@@ -832,11 +847,11 @@ def build_and_sign():
             "--ks",
             KEYSTORE_PATH,
             "--ks-key-alias",
-            "pocketheroes",
+            KEY_ALIAS,
             "--ks-pass",
-            "pass:android123",
+            "pass:" + KEYSTORE_PASS,
             "--key-pass",
-            "pass:android123",
+            "pass:" + KEYSTORE_PASS,
             "--v1-signing-enabled",
             "true",
             "--v2-signing-enabled",
@@ -853,9 +868,15 @@ def build_and_sign():
 
 
 if __name__ == "__main__":
-    patch_apktool_yml()
-    patch_manifest()
-    patch_app_name()
-    patch_native_libs()
-    patch_smali_files()
+    import sys
+
+    if "--build-only" in sys.argv or os.environ.get("BUILD_ONLY") == "1":
+        # Pohon decompiled di repo sudah ter-patch; lewati patch (butuh APK asli).
+        print("Build-only: patch dilewati, langsung build + sign.")
+    else:
+        patch_apktool_yml()
+        patch_manifest()
+        patch_app_name()
+        patch_native_libs()
+        patch_smali_files()
     build_and_sign()

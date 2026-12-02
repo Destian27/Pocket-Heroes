@@ -1,18 +1,28 @@
 import os
+import shutil
 import struct
 import subprocess
 import zipfile
 import unittest
 
-REPO_ROOT = r"C:\Koding\rea\pocket"
+REPO_ROOT = os.environ.get("PH_REPO_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DECOMPILED_DIR = os.path.join(REPO_ROOT, "pocket-heroes-decompiled")
 TOOLS_DIR = os.path.join(REPO_ROOT, "tools")
-KEYSTORE_PATH = os.path.join(TOOLS_DIR, "release.keystore")
 OUTPUT_APK = os.path.join(REPO_ROOT, "pocket-heroes-dtp.apk")
-KEYTOOL_EXE = r"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"
-SDK_BUILD_TOOLS = r"C:\Users\Colorful\AppData\Local\Android\Sdk\build-tools\36.1.0"
-AAPT2_EXE = os.path.join(SDK_BUILD_TOOLS, "aapt2.exe")
-APKSIGNER_BAT = os.path.join(SDK_BUILD_TOOLS, "apksigner.bat")
+
+_WIN_BT = r"C:\Users\Colorful\AppData\Local\Android\Sdk\build-tools\36.1.0"
+
+
+def _tool(env_name, exe_name, win_path):
+    if os.environ.get(env_name):
+        return os.environ[env_name]
+    if os.path.exists(win_path):
+        return win_path
+    return shutil.which(exe_name) or exe_name
+
+
+AAPT2_EXE = _tool("AAPT2", "aapt2", os.path.join(_WIN_BT, "aapt2.exe"))
+APKSIGNER_BAT = _tool("APKSIGNER", "apksigner", os.path.join(_WIN_BT, "apksigner.bat"))
 
 
 def has_textrel(elf_bytes: bytes) -> bool:
@@ -48,7 +58,7 @@ class TestPocketHeroesAndroid13Port(unittest.TestCase):
         self.assertIn('android:requestLegacyExternalStorage="true"', xml)
         self.assertIn('android:name="org.apache.http.legacy"', xml)
         self.assertIn('android:usesCleartextTraffic="true"', xml)
-        self.assertIn('android:name=".GameActivity"', xml)
+        self.assertIn('android:name="com.droidhang.ph.GameActivity"', xml)
         self.assertIn('android:exported="true"', xml)
         self.assertNotIn('android.permission.READ_PHONE_STATE', xml)
         self.assertIn(

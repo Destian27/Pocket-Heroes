@@ -1,0 +1,96 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # hanya dipakai untuk membuat Release saat push tag v*
+
+env:
+  # Sama dengan versi di pocket-heroes-decompiled/apktool.yml
+  APKTOOL_VERSION: "2.10.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Siapkan Android build-tools (zipalign, apksigner, aapt2)
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT="$(ls -d "$SDK"/build-tools/* | grep -v -- '-rc' | sort -V | tail -n 1)"
+          for t in zipalign apksigner aapt2; do
+            test -x "$BT/$t" || { echo "::error::$t tidak ditemukan di $BT"; exit 1; }
+          done
+          echo "Memakai build-tools: $BT"
+          echo "$BT" >> "$GITHUB_PATH"
+
+      - name: Unduh Apktool
+        run: |
+          mkdir -p tools
+          curl -fsSL --retry 3 -o tools/apktool.jar \
+            "https://github.com/iBotPeaches/Apktool/releases/download/v${APKTOOL_VERSION}/apktool_${APKTOOL_VERSION}.jar"
+          java -jar tools/apktool.jar --version
+
+      - name: Siapkan keystore
+        env:
+          # Opsional. Password store dan password key harus SAMA (build_apk.py memakai satu password).
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            {
+              echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore"
+              echo "KEYSTORE_PASS=$KS_PASS"
+              echo "KEY_ALIAS=$KS_ALIAS"
+            } >> "$GITHUB_ENV"
+            echo "Memakai keystore dari GitHub Secrets."
+          else
+            echo "::warning::Secrets keystore belum diisi. Memakai tools/release.keystore (Destian DTP) dari repo."
+          fi
+
+      # Pohon pocket-heroes-decompiled di repo sudah ter-patch, jadi patch dilewati
+      # (patch_native_libs butuh pocket-heroes-2-0-5.apk asli yang tidak ada di repo).
+      - name: Build + sign APK
+        run: python3 build_apk.py --build-only
+
+      - name: Jalankan tes
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Upload APK
+        if: ${{ !cancelled() && hashFiles('pocket-heroes-dtp.apk') != '' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: pocket-heroes-dtp-apk
+          path: pocket-heroes-dtp.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Buat GitHub Release (hanya tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" pocket-heroes-dtp.apk --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" pocket-heroes-dtp.apk \
+              --title "Pocket Heroes DTP $GITHUB_REF_NAME" --generate-notes
+          fi
