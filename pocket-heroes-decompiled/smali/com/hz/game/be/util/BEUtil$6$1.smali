@@ -65,12 +65,20 @@
     .line 121
     const/4 v0, 0x1
 
-    if-ne p2, v0, :cond_0
+    if-ne p2, v0, :cond_indonesian
 
     const/4 p2, 0x5
 
-    .end local p2    # "index":I
-    :cond_0
+    goto :cond_language_ready
+
+    :cond_indonesian
+    const/4 v0, 0x5
+
+    if-ne p2, v0, :cond_language_ready
+
+    const/4 p2, 0x1
+
+    :cond_language_ready
     invoke-static {p2}, Lcom/hz/game/be/util/BEUtil;->changeLanguage(I)V
 
     .line 122

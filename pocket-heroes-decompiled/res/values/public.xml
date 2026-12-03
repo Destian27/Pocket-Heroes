@@ -251,6 +251,7 @@
     <public type="string" name="cancel" id="0x7f040062" />
     <public type="string" name="nomarket" id="0x7f040063" />
     <public type="string" name="change_language" id="0x7f040064" />
+    <public type="string" name="language_indonesian" id="0x7f040065" />
     <public type="string" name="auth_client_using_bad_version_title" id="0x7f040000" />
     <public type="string" name="auth_client_needs_enabling_title" id="0x7f040001" />
     <public type="string" name="auth_client_needs_installation_title" id="0x7f040002" />

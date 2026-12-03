@@ -55,15 +55,30 @@ The original game required 1 food point per stage, with a timer to regenerate po
 - Patched `UIStoryLayer::onLevel` to bypass food checks and skip the "Buy Food" popup.
 - Restored `LifeMax` to the original 5 icons to prevent screen-edge overflow, while `BalanceLifeStatus` keeps stamina full without deducting chicken leg icons.
 
-### Full hero roster unlocked
-All heroes are unlocked from the start so you can freely build your party:
-- Patched `UserDataManager::isHeroUnlock(int)` to return `true` for all heroes.
-- Added an in-place trampoline in `UserDataManager::getAllHeroTeamInfo` to populate the reserve roster with all 10 heroes in `UITeamLayer`.
-- Neutralized lock icon overlays in `UITeamLayer::showLocks`.
-- Made Tavern hiring in `PriceManager::payUnlockHero` and `UIHireHeroLayer::popUnlockHeroYes` cost 0 gold and 0 crystals.
-- Preserved RPG progression: hero levels begin at Level 1 with starter gear, leaving leveling, grinding, and economy balance intact.
+### Heroes cost crystals
+Heroes are locked until hired, as in the original game. Every hero is bought with crystals (no real money, no free hire): `hero.xml` uses `unlockCost type="1"` for all roles (previously real-money heroes: role 14 = 100, role 20 = 180, role 26 (Aeron) = 260 crystals; other heroes keep their previous amounts). The hero code in `libgame.so` is unmodified.
 
 ---
+
+## Bahasa Indonesia
+
+Pilihan **Bahasa Indonesia** ditambahkan pada dialog pemilihan bahasa. Kamus lokal berada di `pocket-heroes-decompiled/assets/public/config/string/cn.xml` dan menggunakan slot bahasa internal yang sebelumnya tidak memiliki berkas kamus. Pilihan bahasa asli lainnya tetap tersedia.
+
+Bagian yang diterjemahkan mencakup label menu dan tombol, pengaturan, dialog akun dan notifikasi, tutorial antarmuka, dialog cerita, deskripsi karakter, misi umum, pencapaian, nama lokasi yang berupa istilah umum, serta teks toko. Label Android untuk dialog pemilihan bahasa dan beberapa pesan sistem juga diterjemahkan.
+
+Untuk menjaga konsistensi dengan cakupan lokalisasi yang aman, uraian kemampuan tempur, nama perlengkapan/senjata, nama kartu kemampuan, serta tips taktik tetap mengikuti teks sumber. Nama karakter dan nama tempat yang merupakan nama khusus juga dipertahankan. Karena itu, belum semua istilah di dalam game menjadi Bahasa Indonesia.
+
+Kamus terenkripsi dapat dibuat ulang setelah mengubah terjemahan dengan menjalankan:
+
+```bash
+python tools/add_indonesian_locale.py
+```
+
+Pemeriksaan statis lokalisasi dapat dijalankan dengan:
+
+```bash
+python -m unittest discover -s tests -p 'test_indonesian_locale.py'
+```
 
 ## Automated Tests
 
@@ -102,6 +117,8 @@ The tests verify:
    ```
 3. The signed APK is written to `pocket-heroes-dtp.apk`.
 
+**Catatan paket sumber ini:** arsip yang diterima tidak menyertakan `pocket-heroes-2-0-5.apk` dan `tools/apktool.jar`. Kedua berkas tersebut diperlukan oleh `build_apk.py`, jadi APK belum dapat dibangun dari paket ini sebelum keduanya disediakan.
+
 ---
 
 ## Repository Layout
@@ -113,7 +130,8 @@ The tests verify:
 │   ├── lib/                    # Native libraries (armeabi, armeabi-v7a)
 │   └── smali/                  # Patched Smali bytecode
 ├── tests/
-│   └── test_apk_compatibility.py # Automated compatibility tests
+│   ├── test_apk_compatibility.py # Automated compatibility tests
+│   └── test_indonesian_locale.py # Indonesian locale validation
 ├── tools/                      # Keystore and build utilities
 ├── build_apk.py                # Build and patch script
 └── README.md
@@ -124,3 +142,6 @@ The tests verify:
 ## Disclaimer
 
 This repository is maintained for preservation and compatibility research. Game assets, artwork, audio, and code remain the property of the original developer, Droidhang.
+
+### Gift Code -> Supabase (kristal / koin / koin goblin)
+Tombol Gift Code memanggil RPC `redeem_promo_code_device` di Supabase (lihat paket pocket-heroes-promo-admin). Hadiah ditambahkan lewat `BEUtil.addCoins` (coins) dan dua JNI kecil di `libgame.so`: `DHFacebook.nOnGetMyInfoSucceed(int)` = tambah crystal, `DHFacebook.nOnGetFriendsInfoSucceed(int)` = tambah coins goblin (memakai ulang callback Facebook yang tidak terpakai). Kode: `smali/com/droidhang/promo/PromoRedeemer.smali`, hook di `DHEditBox$1.smali`.

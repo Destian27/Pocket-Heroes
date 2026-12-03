@@ -784,6 +784,12 @@
 .method public static native nOnGetFriendsInfoFail()V
 .end method
 
+.method public static native nOnGetFriendsInfoSucceed(I)V
+.end method
+
+.method public static native nOnGetMyInfoSucceed(I)V
+.end method
+
 .method public static native nOnGetFriendsInfoSucceed(Ljava/util/List;)V
     .annotation system Ldalvik/annotation/Signature;
         value = {

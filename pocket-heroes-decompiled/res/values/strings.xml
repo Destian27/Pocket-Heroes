@@ -90,9 +90,10 @@
     <string name="language_korean">한국어</string>
     <string name="language_chinesetw">中文(繁體)</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="fb_app_id">464780416981897</string>
-    <string name="share">Share</string>
-    <string name="cancel">Cancel</string>
-    <string name="nomarket">Can not find google play store on your device!</string>
-    <string name="change_language">Language</string>
+    <string name="share">Bagikan</string>
+    <string name="cancel">Batal</string>
+    <string name="nomarket">Tidak dapat menemukan Google Play Store di perangkat ini!</string>
+    <string name="change_language">Pilih Bahasa</string>
 </resources>

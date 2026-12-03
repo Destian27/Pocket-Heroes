@@ -716,13 +716,27 @@
     const/4 v2, 0x1
 
     .line 102
-    if-ne p0, v3, :cond_0
+    if-ne p0, v3, :cond_indonesian
 
     move v0, v2
+
+    goto :goto_0
+
+    :cond_indonesian
+    if-ne p0, v2, :cond_other_language
+
+    const/4 v0, 0x5
+
+    goto :goto_0
+
+    :cond_other_language
+    move v0, p0
 
     .line 104
     .local v0, "dindex":I
     :goto_0
+    const/4 v3, 0x6
+
     new-array v1, v3, [Ljava/lang/String;
 
     const/4 v3, 0x0
@@ -788,6 +802,19 @@
 
     aput-object v3, v1, v2
 
+    const/4 v2, 0x5
+
+    .line 110
+    sget-object v3, Lcom/hz/game/be/util/BEUtil;->_gameActivity:Lcom/droidhang/ph/GameActivity;
+
+    const v4, 0x7f040065
+
+    invoke-virtual {v3, v4}, Lcom/droidhang/ph/GameActivity;->getString(I)Ljava/lang/String;
+
+    move-result-object v3
+
+    aput-object v3, v1, v2
+
     .line 113
     .local v1, "options":[Ljava/lang/String;
     sget-object v2, Lcom/hz/game/be/util/BEUtil;->_gameActivity:Lcom/droidhang/ph/GameActivity;
@@ -803,11 +830,6 @@
 
     .end local v0    # "dindex":I
     .end local v1    # "options":[Ljava/lang/String;
-    :cond_0
-    move v0, p0
-
-    .line 102
-    goto :goto_0
 .end method
 
 .method private static setImmersiveSticky()V
