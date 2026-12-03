@@ -35,5 +35,22 @@ class TestPromoIntegration(unittest.TestCase):
             self.assertIn("PromoRedeemer;->interceptDialog", f.read())
 
 
+    def test_show_edit_box2_hook(self):
+        # Dialog Gift Code lewat showEditBox2 juga harus dialihkan ke Supabase,
+        # kalau tidak game memanggil server lama dan menampilkan "Network error".
+        sm = os.path.join(DEC, "smali", "com", "droidhang", "uicontrol")
+        with open(os.path.join(sm, "DHEditBox$2.smali"), encoding="utf-8") as f:
+            t = f.read()
+        self.assertIn("PromoRedeemer;->isPromoTitle", t)
+        self.assertIn("PromoRedeemer;->applyPending", t)
+        self.assertIn(":ph_show", t)
+
+    def test_redeem_messages(self):
+        with open(os.path.join(DEC, "smali", "com", "droidhang", "promo", "PromoRedeemer.smali"), encoding="utf-8") as f:
+            t = f.read()
+        self.assertIn("Berhasil! Crystal +", t)
+        self.assertIn("Layanan kode promo belum siap", t)
+
+
 if __name__ == "__main__":
     unittest.main()

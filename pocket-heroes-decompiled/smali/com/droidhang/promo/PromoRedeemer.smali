@@ -495,7 +495,7 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string v3, "Kode berhasil! Crystal +"
+    const-string v3, "Berhasil! Crystal +"
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -576,9 +576,22 @@
     goto :cond_done
 
     :cond_fail
+    const-string v2, "ok"
+
+    invoke-virtual {v6, v2}, Lorg/json/JSONObject;->has(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_has_ok
+
+    const-string v9, "Layanan kode promo belum siap. Hubungi admin."
+
+    goto :cond_done
+
+    :cond_has_ok
     const-string v2, "message"
 
-    const-string v3, "Kode promo gagal."
+    const-string v3, "Token tidak valid."
 
     invoke-virtual {v6, v2, v3}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 

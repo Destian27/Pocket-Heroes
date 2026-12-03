@@ -148,3 +148,18 @@ Tombol Gift Code memanggil RPC `redeem_promo_code_device` di Supabase (lihat pak
 
 ### Perbaikan Gift Code (Des 2026)
 Hook promo sebelumnya hanya di `DHEditBox$1` yang tidak pernah dipanggil native, sehingga kode dikirim ke server Droidhang lama dan muncul "Network error". Sekarang hook ada di `Cocos2dxEditBoxDialog$2` (jalur dialog yang dipakai native): jika judul dialog memuat promo/gift/kode/code, input dikirim ke Supabase lewat `PromoRedeemer.interceptDialog`, bukan ke native.
+
+## Gift Code (Supabase) - pesan hasil
+
+Semua dialog input Gift Code (`showEditBox`, `showEditBox2`, dan IME "Done" pada `Cocos2dxEditBoxDialog`) dialihkan ke `PromoRedeemer`, yang memanggil RPC `redeem_promo_code_device` di Supabase. Server memilih pesan yang ditampilkan sebagai toast:
+
+| Kondisi kode | Pesan di game | Kode (`code`) |
+| --- | --- | --- |
+| Ada dan valid | Berhasil! Crystal +X, Coins +Y, Coins Goblin +Z | REDEEMED |
+| Tidak ada | Token tidak ditemukan. | CODE_NOT_FOUND |
+| Sudah dihapus admin | Token sudah dihapus. | CODE_DELETED |
+| Dinonaktifkan | Token dinonaktifkan. | CODE_INACTIVE |
+| Lewat masa berlaku | Token sudah kedaluwarsa. | CODE_EXPIRED |
+| Tidak ada internet | Tidak bisa terhubung ke server. Periksa internet lalu coba lagi. | - |
+
+Jalankan `supabase_pocket_heroes_lengkap.sql` (satu file, tidak mereset data dan tidak mengubah login) di Supabase SQL Editor agar server memakai pesan di atas.

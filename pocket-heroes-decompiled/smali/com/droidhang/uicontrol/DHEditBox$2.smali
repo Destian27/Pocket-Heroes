@@ -105,6 +105,31 @@
     .line 62
     invoke-virtual {v0, v2}, Landroid/app/AlertDialog$Builder;->setView(Landroid/view/View;)Landroid/app/AlertDialog$Builder;
 
+    iget-object v3, p0, Lcom/droidhang/uicontrol/DHEditBox$2;->val$title:Ljava/lang/String;
+
+    invoke-static {v3}, Lcom/droidhang/promo/PromoRedeemer;->isPromoTitle(Ljava/lang/String;)Z
+
+    move-result v3
+
+    if-eqz v3, :ph_normal
+
+    iget-object v3, p0, Lcom/droidhang/uicontrol/DHEditBox$2;->val$ctx:Landroid/app/Activity;
+
+    iget-object v5, p0, Lcom/droidhang/uicontrol/DHEditBox$2;->val$glSurfaceView:Landroid/opengl/GLSurfaceView;
+
+    invoke-static {v3, v5}, Lcom/droidhang/promo/PromoRedeemer;->applyPending(Landroid/app/Activity;Landroid/opengl/GLSurfaceView;)V
+
+    new-instance v4, Lcom/droidhang/promo/PromoRedeemer;
+
+    invoke-direct {v4, v3, v5, v2}, Lcom/droidhang/promo/PromoRedeemer;-><init>(Landroid/app/Activity;Landroid/opengl/GLSurfaceView;Landroid/widget/EditText;)V
+
+    const-string v3, "Ok"
+
+    invoke-virtual {v0, v3, v4}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    goto :ph_show
+
+    :ph_normal
     .line 63
     const-string v3, "Ok"
 
@@ -119,6 +144,7 @@
     invoke-virtual {v0, v3, v4}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
     .line 80
+    :ph_show
     invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
     .line 81
