@@ -29,6 +29,11 @@ class TestPromoIntegration(unittest.TestCase):
         self.assertIn(".method public static native nOnGetMyInfoSucceed(I)V", t)
         self.assertIn(".method public static native nOnGetFriendsInfoSucceed(I)V", t)
 
+    def test_cocos_dialog_hook(self):
+        sm = os.path.join(DEC, "smali", "org", "cocos2dx", "lib")
+        with open(os.path.join(sm, "Cocos2dxEditBoxDialog$2.smali"), encoding="utf-8") as f:
+            self.assertIn("PromoRedeemer;->interceptDialog", f.read())
+
 
 if __name__ == "__main__":
     unittest.main()

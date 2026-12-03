@@ -139,6 +139,30 @@
 
     if-nez v1, :cond_yes
 
+    const-string v1, "gift"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_yes
+
+    const-string v1, "kode"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_yes
+
+    const-string v1, "code"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_yes
+
     const/4 v0, 0x0
 
     return v0
@@ -645,4 +669,71 @@
     invoke-direct {p0}, Lcom/droidhang/promo/PromoRedeemer;->grant()V
 
     return-void
+.end method
+
+
+.method public static interceptDialog(Lorg/cocos2dx/lib/Cocos2dxEditBoxDialog;Ljava/lang/String;)Z
+    .locals 3
+
+    invoke-virtual {p0}, Lorg/cocos2dx/lib/Cocos2dxEditBoxDialog;->getDlgTitle()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/droidhang/promo/PromoRedeemer;->isPromoTitle(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_yes
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_yes
+    invoke-virtual {p0}, Landroid/app/Dialog;->getContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    instance-of v1, v0, Landroid/app/Activity;
+
+    if-nez v1, :cond_act
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_act
+    check-cast v0, Landroid/app/Activity;
+
+    if-nez p1, :cond_txt
+
+    const/4 v1, 0x1
+
+    return v1
+
+    :cond_txt
+    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-nez v1, :cond_go
+
+    const/4 v1, 0x1
+
+    return v1
+
+    :cond_go
+    invoke-static {}, Lorg/cocos2dx/lib/Cocos2dxGLSurfaceView;->getPromoView()Lorg/cocos2dx/lib/Cocos2dxGLSurfaceView;
+
+    move-result-object v1
+
+    invoke-static {v0, v1, p1}, Lcom/droidhang/promo/PromoRedeemer;->redeem(Landroid/app/Activity;Landroid/opengl/GLSurfaceView;Ljava/lang/String;)V
+
+    const/4 v1, 0x1
+
+    return v1
 .end method

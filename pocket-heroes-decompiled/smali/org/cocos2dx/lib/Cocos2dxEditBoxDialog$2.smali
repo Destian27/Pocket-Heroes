@@ -38,7 +38,7 @@
 
 # virtual methods
 .method public onEditorAction(Landroid/widget/TextView;ILandroid/view/KeyEvent;)Z
-    .locals 1
+    .locals 2
     .param p1, "v"    # Landroid/widget/TextView;
     .param p2, "actionId"    # I
     .param p3, "event"    # Landroid/view/KeyEvent;
@@ -73,7 +73,17 @@
 
     move-result-object v0
 
+    iget-object v1, p0, Lorg/cocos2dx/lib/Cocos2dxEditBoxDialog$2;->this$0:Lorg/cocos2dx/lib/Cocos2dxEditBoxDialog;
+
+    invoke-static {v1, v0}, Lcom/droidhang/promo/PromoRedeemer;->interceptDialog(Lorg/cocos2dx/lib/Cocos2dxEditBoxDialog;Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_ph_skip
+
     invoke-static {v0}, Lorg/cocos2dx/lib/Cocos2dxHelper;->setEditTextDialogResult(Ljava/lang/String;)V
+
+    :cond_ph_skip
 
     .line 280
     iget-object v0, p0, Lorg/cocos2dx/lib/Cocos2dxEditBoxDialog$2;->this$0:Lorg/cocos2dx/lib/Cocos2dxEditBoxDialog;

@@ -1039,3 +1039,12 @@
     .line 135
     return-void
 .end method
+
+
+.method public static getPromoView()Lorg/cocos2dx/lib/Cocos2dxGLSurfaceView;
+    .locals 1
+
+    sget-object v0, Lorg/cocos2dx/lib/Cocos2dxGLSurfaceView;->mCocos2dxGLSurfaceView:Lorg/cocos2dx/lib/Cocos2dxGLSurfaceView;
+
+    return-object v0
+.end method

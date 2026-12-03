@@ -145,3 +145,6 @@ This repository is maintained for preservation and compatibility research. Game 
 
 ### Gift Code -> Supabase (kristal / koin / koin goblin)
 Tombol Gift Code memanggil RPC `redeem_promo_code_device` di Supabase (lihat paket pocket-heroes-promo-admin). Hadiah ditambahkan lewat `BEUtil.addCoins` (coins) dan dua JNI kecil di `libgame.so`: `DHFacebook.nOnGetMyInfoSucceed(int)` = tambah crystal, `DHFacebook.nOnGetFriendsInfoSucceed(int)` = tambah coins goblin (memakai ulang callback Facebook yang tidak terpakai). Kode: `smali/com/droidhang/promo/PromoRedeemer.smali`, hook di `DHEditBox$1.smali`.
+
+### Perbaikan Gift Code (Des 2026)
+Hook promo sebelumnya hanya di `DHEditBox$1` yang tidak pernah dipanggil native, sehingga kode dikirim ke server Droidhang lama dan muncul "Network error". Sekarang hook ada di `Cocos2dxEditBoxDialog$2` (jalur dialog yang dipakai native): jika judul dialog memuat promo/gift/kode/code, input dikirim ke Supabase lewat `PromoRedeemer.interceptDialog`, bukan ke native.
