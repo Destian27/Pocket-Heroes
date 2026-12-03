@@ -113,5 +113,37 @@ class IndonesianLocaleTests(unittest.TestCase):
         self.assertIn("const/4 p2, 0x1", callback)
 
 
+    def test_indonesian_font_slot_files_exist(self):
+        """Regresi crash saat memilih Bahasa Indonesia (v2).
+
+        Slot bahasa native nomor 1 ("cn") mencari 6 font bitmap bernama cn_*.
+        ResourceManager::loadFontFile di libgame.so membaca hasil
+        FNTConfigLoadFile tanpa cek NULL, jadi bila salah satu berkas hilang
+        game langsung SIGSEGV begitu bahasa dipilih. Pastikan semuanya ada,
+        merujuk PNG yang ada, dan punya glyph huruf/angka lengkap.
+        """
+        font_dir = GAME / "assets/public/font"
+        names = (
+            "cn_cartoonist_45", "cn_cartoonist_28", "cn_angrybirds_26",
+            "cn_angrybirds_30", "cn_angrybirds_30_story", "cn_angrybirds_30_new",
+        )
+        wanted = set(
+            ord(c) for c in
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 "
+        )
+        for name in names:
+            fnt = font_dir / f"{name}.fnt"
+            self.assertTrue(fnt.exists(), msg=f"Font hilang: {fnt.name}")
+            text = fnt.read_text(encoding="latin1")
+            page = re.search(r'page\s+id=0\s+file="([^"]+)"', text)
+            self.assertIsNotNone(page, msg=f"Baris page tidak ada di {fnt.name}")
+            self.assertTrue(
+                (font_dir / page.group(1)).exists(),
+                msg=f"PNG atlas hilang untuk {fnt.name}: {page.group(1)}",
+            )
+            glyphs = {int(x) for x in re.findall(r"^char id=(\d+)", text, re.M)}
+            self.assertFalse(wanted - glyphs, msg=f"Glyph kurang di {fnt.name}")
+
+
 if __name__ == "__main__":
     unittest.main()

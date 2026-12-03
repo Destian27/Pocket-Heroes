@@ -80,6 +80,16 @@ Pemeriksaan statis lokalisasi dapat dijalankan dengan:
 python -m unittest discover -s tests -p 'test_indonesian_locale.py'
 ```
 
+### Perbaikan crash saat memilih Bahasa Indonesia (v2, Des 2026)
+
+Gejala: begitu **Bahasa Indonesia** diketuk di dialog "Pilih Bahasa", game langsung keluar sendiri.
+
+Penyebab: Bahasa Indonesia memakai slot bahasa native 1 (`cn`). Tiap slot punya 6 font bitmap sendiri (tabel di `libgame.so`), dan slot `cn` mencari `cn_cartoonist_45`, `cn_cartoonist_28`, `cn_angrybirds_26`, `cn_angrybirds_30`, `cn_angrybirds_30_story`, `cn_angrybirds_30_new`. Berkas itu tidak ada di `assets/public/font`. `ResourceManager::loadFontFile` membaca hasil `FNTConfigLoadFile` tanpa cek NULL, sehingga terjadi SIGSEGV.
+
+Perbaikan: `python tools/patch_font_indonesia_v2.py` membuat keenam font `cn_*` sebagai salinan font Inggris (sama seperti baris font slot 0). Tidak ada perubahan pada `libgame.so`, smali, maupun `cn.xml`.
+
+Keterbatasan yang masih ada: native menganggap slot 1 sebagai jalur "Mandarin" untuk gambar bertuliskan (logo "Pocket Heroes" di layar utama, tulisan menang/kalah, "Award", "Miss"/"Resist" di pertempuran). Gambar-gambar itu masih versi Mandarin; teks UI/cerita sudah Indonesia.
+
 ## Automated Tests
 
 Run the test suite with pytest:
