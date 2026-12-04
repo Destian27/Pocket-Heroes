@@ -65,25 +65,78 @@ class IndonesianLocaleTests(unittest.TestCase):
                         msg=f"Placeholder mismatch in {source_section.tag}: {original.attrib}",
                     )
 
-    def test_combat_reference_sections_are_preserved(self):
-        unchanged_sections = (
-            "tips",
-            "skill",
-            "activeskillname",
-            "passiveskillname",
-            "superioractivename",
-            "gearname",
-            "card_name",
-        )
-        for section_name in unchanged_sections:
-            source = self.source.find(section_name)
-            locale = self.indonesian.find(section_name)
-            self.assertIsNotNone(source)
-            self.assertEqual(
-                ET.tostring(source),
-                ET.tostring(locale),
-                msg=f"Expected source text to remain unchanged in {section_name}",
+    COMBAT_SECTIONS = (
+        "tips",
+        "activeskillname",
+        "passiveskillname",
+        "superioractivename",
+        "gearname",
+        "card_name",
+        "skill",
+    )
+
+    @staticmethod
+    def _leaves(section):
+        return [n for n in section.iter() if len(n) == 0 and (n.text or "").strip()]
+
+    def test_combat_text_is_localized(self):
+        """Nama/deskripsi skill, perlengkapan, kartu, dan tips wajib berbahasa Indonesia."""
+        for name in self.COMBAT_SECTIONS:
+            source = self._leaves(self.source.find(name))
+            locale = self._leaves(self.indonesian.find(name))
+            self.assertEqual(len(source), len(locale), msg=name)
+            changed = sum(1 for a, b in zip(source, locale) if a.text != b.text)
+            # Sisanya hanya nama diri (Falchion, Ragnarok, Excalibur 2.0, dll.)
+            # dan slot cadangan "bucunzai" yang tidak dipakai game.
+            unused = sum(1 for a in source if (a.text or "").strip() == "bucunzai")
+            self.assertGreaterEqual(
+                changed / max(1, len(source) - unused), 0.93,
+                msg=f"Terlalu banyak teks {name} masih berbahasa Inggris",
             )
+
+    def test_no_english_function_words_in_combat_text(self):
+        english = re.compile(
+            r"\b(the|your|and|with|of|enemy|enemies|damage|attack|heal|healing|"
+            r"seconds|chance|casting|rate|passive|spell|increase|reduce)\b",
+            re.IGNORECASE,
+        )
+        for name in self.COMBAT_SECTIONS:
+            for node in self._leaves(self.indonesian.find(name)):
+                self.assertIsNone(
+                    english.search(node.text),
+                    msg=f"Kata Inggris tersisa di {name}: {node.text!r}",
+                )
+
+    def test_placeholder_order_matches_source_for_combat_text(self):
+        """Game mengisi %P/%D/%Ds berurutan menurut atribut order, jadi urutannya wajib sama."""
+        placeholder = re.compile(r"%(?:0?\d*[A-Za-z]|\d)")
+        for name in self.COMBAT_SECTIONS:
+            source = self._leaves(self.source.find(name))
+            locale = self._leaves(self.indonesian.find(name))
+            for a, b in zip(source, locale):
+                self.assertEqual(
+                    placeholder.findall(a.text),
+                    placeholder.findall(b.text),
+                    msg=f"Urutan placeholder berubah di {name}: {a.text!r}",
+                )
+
+    def test_skill_description_line_width(self):
+        """Kotak deskripsi tidak memecah baris sendiri; jaga lebar baris."""
+        skill = self.indonesian.find("skill")
+        for tag in ("activeskilldescribe", "passiveskilldescribe",
+                    "superioractivedescribe", "gearskill"):
+            for node in skill.find(tag):
+                lines = (node.text or "").split("\n")
+                self.assertLessEqual(len(lines), 3, msg=node.text)
+                for line in lines:
+                    self.assertLessEqual(len(line), 76, msg=line)
+
+    def test_mighty_blast_matches_screenshot_case(self):
+        names = self.indonesian.find("activeskillname")
+        self.assertEqual(names[53].text, "Ledakan Dahsyat")
+        description = self.indonesian.find("skill/activeskilldescribe")[53].text
+        self.assertIn("terpental jauh", description)
+        self.assertIn("%Ds", description)
 
     def test_android_language_option_and_labels_exist(self):
         strings = ET.parse(

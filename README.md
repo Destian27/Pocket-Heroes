@@ -64,9 +64,9 @@ Heroes are locked until hired, as in the original game. Every hero is bought wit
 
 Pilihan **Bahasa Indonesia** ditambahkan pada dialog pemilihan bahasa. Kamus lokal berada di `pocket-heroes-decompiled/assets/public/config/string/cn.xml` dan menggunakan slot bahasa internal yang sebelumnya tidak memiliki berkas kamus. Pilihan bahasa asli lainnya tetap tersedia.
 
-Bagian yang diterjemahkan mencakup label menu dan tombol, pengaturan, dialog akun dan notifikasi, tutorial antarmuka, dialog cerita, deskripsi karakter, misi umum, pencapaian, nama lokasi yang berupa istilah umum, serta teks toko. Label Android untuk dialog pemilihan bahasa dan beberapa pesan sistem juga diterjemahkan.
+Seluruh teks game yang tersimpan di kamus kini berbahasa Indonesia: label menu dan tombol, pengaturan, dialog akun dan notifikasi, tutorial, dialog cerita, deskripsi karakter, misi, pencapaian, nama lokasi, teks toko, **nama dan deskripsi semua skill (aktif, pasif, unggulan, perlengkapan, kartu), nama perlengkapan/senjata, nama kartu, dan tips taktik**. Pesan Android bawaan (Google Play, penagihan, Facebook) juga diterjemahkan.
 
-Untuk menjaga konsistensi dengan cakupan lokalisasi yang aman, uraian kemampuan tempur, nama perlengkapan/senjata, nama kartu kemampuan, serta tips taktik tetap mengikuti teks sumber. Nama karakter dan nama tempat yang merupakan nama khusus juga dipertahankan. Karena itu, belum semua istilah di dalam game menjadi Bahasa Indonesia.
+Yang sengaja tidak diubah: nama diri (Eric, Camelot, Excalibur, dll.), kata serapan yang sudah lazim (Meteor, Shotgun, Veteran, Info, ID), dan slot cadangan "bucunzai" yang tidak dipakai game. Data terjemahan pertempuran ada di `tools/indonesian_full_locale.py`. Urutan penanda `%P`/`%D`/`%Ds` wajib dijaga karena game mengisinya berurutan.
 
 Kamus terenkripsi dapat dibuat ulang setelah mengubah terjemahan dengan menjalankan:
 
